@@ -49,13 +49,32 @@ operation:
   python_action:
     script: |
         try:
-          import os, smtplib
+          import os, re, socket, subprocess
           is_up = False
           is_error = False
+          address = str(address)
+          hostname_pattern = r'^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?:\.(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?))*\.?$'
+          numeric_pattern = r'^-?[0-9]+$'
+          valid_address = len(address) <= 253 and re.match(hostname_pattern, address)
+          if not valid_address and ':' in address:
+            try:
+              socket.inet_pton(socket.AF_INET6, address)
+              valid_address = True
+            except (AttributeError, socket.error):
+              # Older Python runtimes may not expose inet_pton; only allow
+              # IPv6 characters in that case, while argv execution remains shell-free.
+              valid_address = re.match(r'^[0-9A-Fa-f:.]+$', address)
+          if not valid_address:
+            raise ValueError("Address must be a hostname or IP address.")
+          ttl = str(ttl)
+          size = str(size)
+          timeout = str(timeout)
+          if not re.match(numeric_pattern, ttl) or not re.match(numeric_pattern, size) or not re.match(numeric_pattern, timeout):
+            raise ValueError("TTL, size, and timeout must be numeric.")
           if os.path.isdir('/usr'):
-            response = os.system("ping -c 1 -t " + ttl + ' -s ' + size + ' -W ' + timeout + ' ' + address)
+            response = subprocess.call(["ping", "-c", "1", "-t", ttl, "-s", size, "-W", timeout, address], shell=False)
           else:
-            response = os.system("ping -n 1 -i " + ttl + ' -l ' + size + ' -w ' + timeout + ' ' + address)
+            response = subprocess.call(["ping", "-n", "1", "-i", ttl, "-l", size, "-w", timeout, address], shell=False)
           if response == 0:
             message = (address + " is up! \n")
             is_up = True

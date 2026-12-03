@@ -81,3 +81,18 @@ testPing_Failure_required_inputs:
   description: Tests that ping.sl operation finishes with FAILURE
   testFlowPath: io.cloudslang.base.network.ping
   result: DOWN
+
+testPing_FAILURE_invalid_address:
+  inputs:
+    - address: "localhost;echo injected"
+  description: Rejects an address that is not a hostname or IP address
+  testFlowPath: io.cloudslang.base.network.ping
+  result: FAILURE
+
+testPing_FAILURE_invalid_numeric_input:
+  inputs:
+    - address: "localhost"
+    - ttl: "64;echo injected"
+  description: Rejects a non-numeric ping parameter
+  testFlowPath: io.cloudslang.base.network.ping
+  result: FAILURE
