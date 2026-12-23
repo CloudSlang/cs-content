@@ -154,7 +154,7 @@ operation:
         private: true
 
   java_action:
-    gav: 'io.cloudslang.content:cs-vmware:1.0.0'
+    gav: 'io.cloudslang.content:cs-vmware:1.0.1'
     class_name: io.cloudslang.content.vmware.actions.vm.CreateVM
     method_name: createVM
 
